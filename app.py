@@ -135,6 +135,60 @@ def get_history():
 
 
 # ---------------------------------------------------------------------------
+# API: Capabilities  (read from data dir or portal mount)
+# ---------------------------------------------------------------------------
+
+_PORTAL_PATH = os.environ.get("PINCHY_PORTAL_PATH", "")
+
+
+@app.route("/api/capabilities")
+def get_capabilities():
+    """Return capabilities data.
+
+    Lookup order:
+      1. Mounted portal path (PINCHY_PORTAL_PATH env var)
+      2. User-edited copy in data/ directory
+      3. Bundled default in static/defaults/
+    """
+    empty = {"meta": {}, "categories": [], "cronJobs": [], "integrations": [], "wip": []}
+
+    # 1. Try mounted portal path (from pinchy-capabilities-dash)
+    if _PORTAL_PATH:
+        portal_file = Path(_PORTAL_PATH) / "capabilities.json"
+        if portal_file.exists():
+            try:
+                with open(portal_file, "r", encoding="utf-8") as f:
+                    return jsonify(json.load(f))
+            except (json.JSONDecodeError, IOError):
+                pass
+
+    # 2. Try user-edited copy in data directory
+    user_copy = _json_path("capabilities.json")
+    if user_copy.exists():
+        return jsonify(_read_json("capabilities.json", empty))
+
+    # 3. Fall back to bundled default
+    default_file = STATIC_DIR / "defaults" / "capabilities.json"
+    if default_file.exists():
+        try:
+            with open(default_file, "r", encoding="utf-8") as f:
+                return jsonify(json.load(f))
+        except (json.JSONDecodeError, IOError):
+            pass
+
+    return jsonify(empty)
+
+
+@app.route("/api/capabilities", methods=["POST"])
+@require_api_key
+def save_capabilities():
+    """Save capabilities data."""
+    body = request.get_json(force=True)
+    _write_json("capabilities.json", body)
+    return jsonify({"saved": True})
+
+
+# ---------------------------------------------------------------------------
 # API: Learning  (CRUD)
 # ---------------------------------------------------------------------------
 
