@@ -67,19 +67,6 @@
     Mask="false"
   ></Config>
 
-  <!-- Portal data (capabilities, read-only, optional) -->
-  <Config
-    Name="Portal Data Path"
-    Target="/portal"
-    Default=""
-    Mode="ro"
-    Description="Path to capabilities portal data on the host (e.g. /mnt/user/appdata/openclaw/config/workspace/portal). Contains capabilities.json that describes what your agent can do. Leave empty if not using the capabilities portal."
-    Type="Path"
-    Display="always"
-    Required="false"
-    Mask="false"
-  ></Config>
-
   <!-- Environment: Gateway URL -->
   <Config
     Name="OpenClaw Gateway URL"

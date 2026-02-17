@@ -12,8 +12,6 @@ services:
       - ${OPENCLAW_DATA_DIR:-~/.openclaw}:/root/.openclaw:rw
       # Optional: read-only access to vdirsyncer calendar data
       - ${CALENDAR_DATA_DIR:-/dev/null}:/calendars:ro
-      # Optional: read-only access to capabilities portal data
-      - ${PORTAL_DATA_DIR:-/dev/null}:/portal:ro
       # Persist dashboard state (config, chat history, goals, etc.)
       - pinchy-data:/app/data
     environment:
@@ -23,8 +21,6 @@ services:
       - OPENCLAW_GATEWAY_TOKEN=${OPENCLAW_GATEWAY_TOKEN:-}
       # Optional: protect write API endpoints with a key
       - DASHBOARD_API_KEY=${DASHBOARD_API_KEY:-}
-      # Optional: path to portal data (capabilities.json)
-      - PINCHY_PORTAL_PATH=${PINCHY_PORTAL_PATH:-/portal}
     restart: unless-stopped
 
 volumes:
